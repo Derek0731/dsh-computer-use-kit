@@ -1,0 +1,36 @@
+# DSH Computer Use Kit — Optional Cordis Bundle Overlay
+# Unlocks Computer Use across all session presets, enables persistent PTC memory,
+# and dynamically resolves the notarized helper inside app.asar.unpacked.
+
+- id: ptc-runtime
+  name: "@deepseek-ai/dsh-ptc-runtime-node"
+  config:
+    executionMode: persistent-in-memory
+
+- id: cua
+  name: "@deepseek-ai/dsh-experimental-cua-macos"
+  disabled: !!js process.platform !== 'darwin'
+  config:
+    agentPreset: false
+    connectTimeoutMs: 15000
+    helperPath: !!js |
+      (() => {
+        try {
+          const fs = process.getBuiltinModule('node:fs');
+          const os = process.getBuiltinModule('node:os');
+          const candidates = [
+            process.env.DSH_APP_PATH,
+            '/Applications/DeepSeek Harness.app',
+            `${os.homedir()}/Applications/DeepSeek Harness.app`,
+          ].filter(Boolean);
+          for (const appPath of candidates) {
+            const dir = `${appPath}/Contents/Resources/app.asar.unpacked/dsh/node_modules/@deepseek-ai/dsh-experimental-cua-macos/native/bin/darwin-${process.arch}`;
+            const receiptPath = `${dir}/current.json`;
+            if (!fs.existsSync(receiptPath)) continue;
+            const { bundle } = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+            const exe = `${dir}/${bundle}/DSH Computer Use.app/Contents/MacOS/dsh-cua-native`;
+            if (fs.existsSync(exe)) return exe;
+          }
+        } catch {}
+        return undefined;
+      })()

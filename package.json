@@ -1,0 +1,49 @@
+{
+  "name": "dsh-computer-use-kit",
+  "version": "0.1.0",
+  "description": "Turnkey macOS Computer Use enabler, unpacked helper signature fix, guided TCC permission assistant, and background verifier for DeepSeek Harness.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "os": [
+    "darwin"
+  ],
+  "bin": {
+    "dsh-cua": "./src/cli.mjs"
+  },
+  "main": "./src/index.mjs",
+  "files": [
+    "src",
+    "cordis.patch.yml",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "platforms": [
+        "darwin"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check src/cli.mjs && node --check src/index.mjs && node --check src/paths.mjs && node --check src/patcher.mjs && node --check src/native-client.mjs && node --check src/verifier.mjs"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "computer-use",
+    "cua",
+    "macos",
+    "accessibility",
+    "automation"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Derek0731/dsh-computer-use-kit.git"
+  }
+}
